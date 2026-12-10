@@ -3,20 +3,39 @@ title: Locales
 nav_order: 7
 ---
 
-<p class="docs-lead">Cuento ships with English and Russian. Additional locales can be created as two plain text files and installed through the admin panel — no code changes or server access required.</p>
+<p class="docs-lead">Cuento ships with English and Russian. A forum can add more languages, or adjust the shipped translations, by uploading two plain text files in the admin panel. Nothing is rebuilt: a language becomes available on the next page load.</p>
 
 ## How it works
 
 Each locale consists of two files:
 
-- A **frontend `.ts` file** — a TypeScript object with every UI string the Angular app can display.
-- A **backend `.json` file** — a JSON object used by the Go backend for server-rendered text: date formatting rules, currency income descriptions, and other strings the server produces before sending them to the browser.
+- A **frontend `.ts` file**: every UI string the Angular app can display.
+- A **backend `.json` file**: strings the Go backend produces before they reach the browser, such as date formatting rules, currency income descriptions and notification texts.
 
-Both files must share the same base name (e.g. `fr.ts` and `fr.json` for French).
+Both files must share the same base name, for example `fr.ts` and `fr.json` for French.
 
-The backend loads all `.json` files from the `locales/` directory at startup and after any install/uninstall operation — no server restart is needed. The frontend loads the `.ts` file lazily on first use via a dynamic import.
+The translations a forum uses come from two places:
 
-If a key is missing from a locale, the backend falls back to English automatically.
+- **Shipped files.** English and Russian are part of every release, in the backend's `locales/` directory. All forums share them, and they update when the forum is updated.
+- **The forum's own uploads.** A locale an admin uploads, or a replacement for a shipped one, is stored in that forum's database. It is layered over the shipped strings key by key: keys the upload contains win, and keys it lacks still come from the shipped file. So a forum that customised Russian still gets the keys added by later releases.
+
+Every forum has its own uploads, even when several forums run on one server.
+
+### In the browser
+
+English is the language the templates are written in, so it needs no translation file. For any other language:
+
+1. The page loads `/api/locale/runtime.js`, which lists the forum's installed languages.
+2. The app picks one:
+   - the language the user chose in their account settings, if the forum offers it;
+   - otherwise, for a visitor without a choice, the first installed language matching the browser's languages.
+3. It fetches that language's strings from `/api/locale/translations/<code>`, then starts.
+
+If the chosen language is no longer installed, or its strings cannot be loaded, the app starts in English. Both responses are cached by the browser and revalidated in the background, so a change can take one extra page load to show.
+
+### On the server
+
+Backend strings are looked up in the language of the user they are for. A key missing from that language falls back to English.
 
 ---
 
@@ -25,31 +44,34 @@ If a key is missing from a locale, the backend falls back to English automatical
 | Code | Language | Notes |
 |---|---|---|
 | `en-CA` | English | Default. Cannot be uninstalled or deleted. |
-| `ru` | Russian | Preinstalled. |
+| `ru-RU` | Russian | Preinstalled and installed. |
 
 ---
 
-## Creating a locale — the frontend `.ts` file
+## Creating a locale: the frontend `.ts` file
 
-The frontend file must export a named constant whose name is `TRANSLATIONS_` followed by the filename base in uppercase. For a file named `fr.ts`:
+The file exports one object of `"key": "text"` pairs:
 
 ```ts
 export const TRANSLATIONS_FR = {
   "home.forum": "Forum",
   "home.topics": "Sujets",
-  ...
-}
+  "postform.writeMessage": "Écrivez votre message et cliquez sur \"Envoyer\""
+};
 ```
 
-Keys are dot-separated strings in `namespace.key` format. The full set of required keys is in `cuento-frontend/src/locale/en.ts` (the English source of truth). Translate every key in that file. Keys should be ordered alphabetically within each namespace.
-
-The backend `addLocaleBlock` function derives the export constant name and the import path from the filename, so the filename and the export name must stay in sync.
+- The constant's name doesn't matter to Cuento. By convention it is `TRANSLATIONS_` followed by the file's base name in uppercase.
+- **Every key and every value must be a double-quoted string.** Escape a quote inside a value as `\"`. Single quotes, unquoted keys, comments and template strings are rejected on upload. One trailing comma is allowed.
+- Keys are dot-separated, in `namespace.key` format, ordered alphabetically within each namespace.
+- The full set of keys is in `cuento-frontend/src/locale/en.ts`, the English source of truth. Translate every key in it. A key you leave out is shown in English.
 
 ---
 
-## Creating a locale — the backend `.json` file
+## Creating a locale: the backend `.json` file
 
-The backend file is a flat JSON object. It must include the **date formatting keys** at minimum, since those control how every timestamp in the forum is rendered:
+The backend file is a flat JSON object. **Its file name must be a language code**, such as `fr.json` or `pt-BR.json`: the backend takes the language from the name, and refuses a file like `french.json`.
+
+It must include the **date formatting keys** at minimum, since those control how every timestamp in the forum is rendered:
 
 ```json
 {
@@ -73,7 +95,7 @@ Set `date.today` or `date.yesterday` to `""` to disable the substitution and alw
 
 ### Go time layout reference
 
-Go uses a fixed reference time — `Mon Jan 2 15:04:05 MST 2006` — to describe format patterns. Each component maps to its position in that reference:
+Go uses a fixed reference time, `Mon Jan 2 15:04:05 MST 2006`, to describe format patterns. Each component maps to its position in that reference:
 
 | Component | Reference | Example |
 |---|---|---|
@@ -92,30 +114,44 @@ So `"2 Jan 2006"` produces `7 Apr 2025`, and `"02.01.2006"` produces `07.04.2025
 
 ### Other backend keys
 
-The `.json` file also carries names and descriptions for currency income events (shown in admin settings). Copy the structure from `cuento-backend/locales/en.json` and translate the values.
+The `.json` file also carries currency income names and descriptions, permission labels and notification texts. Copy the structure from `cuento-backend/locales/en.json` and translate the values.
 
 ---
 
-## Installing a locale
+## Adding a locale
 
 1. In the admin panel, go to **Locales**.
-2. Click **Upload locale** and provide:
-   - A human-readable name (e.g. "Français").
-   - A locale code (e.g. `fr`). This is stored in `users.interface_language` for users who pick this locale.
-   - The `.ts` file (frontend translations).
-   - The `.json` file (backend/date strings).
-3. After uploading, the files are stored on the backend server. Click **Install** to commit the `.ts` file to the frontend GitHub repository and register the locale in `locale_config.ts`.
-4. The frontend CI pipeline picks up the commit and rebuilds — the locale becomes selectable in account settings once the build completes.
+2. Under **Upload new locale**, fill in:
+   - **Language name**, shown in the language picker (e.g. "Français").
+   - **Locale code**, a language tag such as `fr-FR`. It is stored in `users.interface_language` for users who pick this language.
+   - **Frontend file (.ts)** and **Backend file (.json)**, with the same base name.
+3. Click **Upload**. The upload is checked and stored, but not yet offered to users. It is refused if:
+   - either file cannot be parsed;
+   - the `.json` file name is not a language code;
+   - a file is larger than 2 MiB;
+   - the base names differ;
+   - the code or a file name is already used by another locale of the forum.
+4. Click **Install** next to the new locale. Users can choose it in their account settings from their next page load.
 
-**Angular locale support:** For languages in Angular's built-in locale list (Russian, Chinese, German, French, Spanish, Portuguese, Italian, Japanese, Korean, Polish, Ukrainian, Turkish, Arabic), the install step also adds an `angularLocale` hint to the config entry. This enables Angular's native formatting for numbers and dates where the framework itself handles locale-specific separators.
+**Angular locale data.** For Russian, Chinese, German, French, Spanish, Portuguese, Italian, Japanese, Korean, Polish, Ukrainian, Turkish and Arabic, the app also loads Angular's own locale data, which formats numbers and dates the way that language does. The language comes from the first part of the locale code (`fr` in `fr-FR`). Other languages use English number formatting; dates rendered by the backend still follow `date.format`.
+
+---
+
+## Changing a locale
+
+Click **Reupload files** next to any locale except English, and choose a new `.ts` file, a new `.json` file, or both. A file you don't choose stays as it is. The new strings are served immediately.
+
+For Russian, the upload becomes this forum's own Russian. It is layered over the shipped file, so it only needs the keys you want to change. Other forums keep the shipped Russian.
+
+To download a locale's file, click its name in the **Frontend file** or **Backend file** column. You get what the forum currently uses: its own upload if there is one, otherwise the shipped file. That makes a good starting point for a new language or a change.
 
 ---
 
 ## Uninstalling and deleting
 
-**Uninstall** removes the `.ts` file from the frontend GitHub repo and rebuilds — the locale disappears from the language selector. The files remain on the backend server.
+**Uninstall** withdraws the language. It disappears from the language picker, and users who had chosen it see the forum in English. Its translations stay, so installing it again restores it.
 
-**Delete** removes the files from the backend server and the database row. A locale must be uninstalled before it can be deleted. The default English locale (`en-CA`) cannot be uninstalled or deleted.
+**Delete** removes an uninstalled locale and the forum's translations for it. The shipped files are never deleted: other forums use them. The default English locale (`en-CA`) cannot be uninstalled or deleted.
 
 ---
 
@@ -124,11 +160,15 @@ The `.json` file also carries names and descriptions for currency income events 
 | File | Purpose |
 |---|---|
 | `cuento-frontend/src/locale/en.ts` | Complete list of all UI string keys (source of truth) |
-| `cuento-frontend/src/locale_config_default.ts` | LOCALES array template — `locale_config.ts` is generated from this |
-| `cuento-backend/locales/en.ts` | Copy of the frontend EN file, kept in sync manually |
-| `cuento-backend/locales/en.json` | Backend strings + date formatting for English |
-| `cuento-backend/locales/ru.ts` / `ru.json` | Russian translations |
-| `cuento-backend/src/Services/i18n.go` | `InitI18n`, `ReloadI18n`, `T`, `TData`, `TPlural` |
-| `cuento-backend/src/Controllers/locale.go` | Upload, install, uninstall, delete endpoints |
-| `cuento-backend/src/Middlewares/locale.go` | `UserLocaleMiddleware` — attaches user locale to every request |
-| `cuento-backend/src/Services/user_service.go` | `LocalizeTime`, `LocalizeDateOnly`, date formatting logic |
+| `cuento-frontend/src/app/runtime-locales/runtime-locales.ts` | Picks the language at startup and loads its strings |
+| `cuento-frontend/src/main.ts` | `ANGULAR_LOCALES`, the bundled Angular locale data |
+| `cuento-backend/locales/en.ts` | Copy of the frontend English file, kept in sync manually |
+| `cuento-backend/locales/en.json` | Backend strings and date formatting for English |
+| `cuento-backend/locales/ru.ts` / `ru.json` | Shipped Russian translations |
+| `cuento-backend/src/Services/locales.go` | Upload parsing, storage, per-forum caches, the runtime script and translations |
+| `cuento-backend/src/Services/i18n.go` | `InitI18n`, `NewLocalizer(db, lang)`, `T`, `TData`, `TPlural` |
+| `cuento-backend/src/Controllers/locale.go` | Upload, reupload, install, uninstall, delete, download and runtime endpoints |
+| `cuento-backend/src/Middlewares/locale.go` | `UserLocaleMiddleware`, which attaches the user's locale to every request |
+| `cuento-backend/src/Services/user_service.go` | `UserLocale.Localizer()`, `LocalizeTime`, `LocalizeDateOnly` |
+
+The forum's own uploads are stored in the `locales` table, in `frontend_translations` and `backend_translations`. An empty value means "the shipped file only".
