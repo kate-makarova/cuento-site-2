@@ -28,9 +28,13 @@ Backups require three things in the admin panel: a **Client ID**, a **Client Sec
 2. Click **Create Credentials → OAuth client ID**.
 3. If prompted to configure a consent screen first:
    - Choose **External** (or **Internal** if this is a Google Workspace account).
-   - Fill in the required App name and support email fields. You do not need to add scopes or test users at this stage — the app will stay in testing mode.
-4. Back on the credential creation screen, set **Application type** to **Desktop app**. Give it any name and click **Create**.
-5. A dialog shows your **Client ID** and **Client Secret**. Copy both — you will need them shortly.
+   - Fill in the required App name and support email fields. You do not need to add scopes.
+4. Back on the credential creation screen, set **Application type** to **Web application** and give it any name.
+5. Under **Authorized redirect URIs**, click **Add URI** and enter exactly `https://developers.google.com/oauthplayground` (no trailing slash). The OAuth Playground in Step 3 needs this address. Click **Create**.
+6. A dialog shows your **Client ID** and **Client Secret**. Copy both — you will need them shortly.
+7. Publish the app: go to **OAuth consent screen** (shown as **Google Auth Platform** in newer consoles) → **Audience** and click **Publish app**, so that its status is **In production**.
+
+> **Do not leave the app in Testing.** While an External app is in Testing, Google lets only its test users sign in, and its refresh tokens expire after 7 days: backups would work for a week and then fail. Publishing does not require Google's verification when you only use the app with your own account. Internal (Workspace) apps have no Testing status and need no publishing.
 
 ---
 
@@ -42,11 +46,17 @@ Cuento uses a long-lived refresh token so it can upload backups without manual r
 2. Click the gear icon (⚙) in the top-right corner.
 3. Check **Use your own OAuth credentials** and paste your **Client ID** and **Client Secret** from Step 2.
 4. In the left column, find **Drive API v3** and select the scope `https://www.googleapis.com/auth/drive`. Click **Authorize APIs**.
-5. A Google sign-in flow opens. Sign in with the same account that owns the Cloud project.
+5. A Google sign-in flow opens. Sign in with the same account that owns the Cloud project. Google warns that it **hasn't verified this app**: click **Advanced → Go to (your app name)**, then allow access to your Drive.
 6. Click **Exchange authorization code for tokens**.
 7. Copy the **Refresh token** from the response. It starts with `1//`.
 
 > **Keep this token secret.** Anyone with the client ID, client secret, and refresh token can read and write your Drive.
+
+### Troubleshooting
+
+- **Error 400: redirect_uri_mismatch** — the OAuth client is not a **Web application**, or `https://developers.google.com/oauthplayground` is missing from its **Authorized redirect URIs** (check for a trailing slash). A newly added URI can take a few minutes to start working.
+- **Access blocked: the app has not completed the Google verification process** — the app is still in Testing and your account is not one of its test users. Publish the app (Step 2, item 7).
+- **Backups stopped after about a week, with `invalid_grant` in the logs** — the refresh token was issued while the app was in Testing and has expired. Publish the app, get a new refresh token (Step 3), and paste it into the admin panel. Tokens issued after publishing do not expire on their own.
 
 ---
 
