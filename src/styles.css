@@ -515,6 +515,13 @@ a:hover { color: var(--text); }
   flex: 1;
 }
 
+.docs-layout--no-sidebar {
+  grid-template-columns: 1fr;
+}
+.docs-layout--no-sidebar .docs-main {
+  margin: 0 auto;
+}
+
 .docs-sidebar {
   position: sticky;
   top: 60px;
