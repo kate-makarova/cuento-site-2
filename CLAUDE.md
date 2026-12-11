@@ -12,6 +12,7 @@ Every article must exist in both English and Russian. `llms.txt` and `llms-full.
    - `src/developers/<slug>.md` — for developers
    - `src/admins/<slug>.md` — for administrators
    - `src/players/<slug>.md` — for players
+   - `src/platform/<slug>.md` — about the hosted Cuento platform
 
 2. Set the required frontmatter:
    ```markdown
@@ -25,6 +26,7 @@ Every article must exist in both English and Russian. `llms.txt` and `llms-full.
    - `src/ru/developers/<slug>.md`
    - `src/ru/admins/<slug>.md`
    - `src/ru/players/<slug>.md`
+   - `src/ru/platform/<slug>.md`
 
    Use the same `nav_order` as the English version. Translate `title` and all body content.
 

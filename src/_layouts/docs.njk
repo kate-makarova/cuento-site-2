@@ -5,16 +5,20 @@ bodyClass: docs-page
 {% if locale == 'ru' %}
 {% set devCollection = collections.ruDevDocs %}
 {% set adminCollection = collections.ruAdminDocs %}
+{% set platformCollection = collections.ruPlatformDocs %}
 {% set playerCollection = collections.ruPlayerDocs %}
 {% set labelDev = "Разработчикам" %}
 {% set labelAdmin = "Администраторам" %}
+{% set labelPlatform = "Платформа" %}
 {% set labelPlayer = "Игрокам" %}
 {% else %}
 {% set devCollection = collections.devDocs %}
 {% set adminCollection = collections.adminDocs %}
+{% set platformCollection = collections.platformDocs %}
 {% set playerCollection = collections.playerDocs %}
 {% set labelDev = "For Developers" %}
 {% set labelAdmin = "For Administrators" %}
+{% set labelPlatform = "Platform" %}
 {% set labelPlayer = "For Players" %}
 {% endif %}
 <div class="docs-layout">
@@ -36,6 +40,15 @@ bodyClass: docs-page
         <div class="docs-nav-group-label">{{ labelAdmin }}</div>
         <ul class="docs-nav-list">
           {% for item in adminCollection %}
+          <li><a href="{{ item.url | url }}" class="docs-nav-item{% if page.url == item.url %} active{% endif %}">{{ item.data.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% elif section == 'platform' %}
+      <div class="docs-nav-group">
+        <div class="docs-nav-group-label">{{ labelPlatform }}</div>
+        <ul class="docs-nav-list">
+          {% for item in platformCollection %}
           <li><a href="{{ item.url | url }}" class="docs-nav-item{% if page.url == item.url %} active{% endif %}">{{ item.data.title }}</a></li>
           {% endfor %}
         </ul>

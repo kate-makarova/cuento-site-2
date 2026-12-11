@@ -19,6 +19,10 @@ module.exports = function (eleventyConfig) {
     api.getFilteredByGlob("src/admins/*.md")
        .sort((a, b) => (a.data.nav_order || 0) - (b.data.nav_order || 0))
   );
+  eleventyConfig.addCollection("platformDocs", api =>
+    api.getFilteredByGlob("src/platform/*.md")
+       .sort((a, b) => (a.data.nav_order || 0) - (b.data.nav_order || 0))
+  );
   eleventyConfig.addCollection("playerDocs", api =>
     api.getFilteredByGlob("src/players/*.md")
        .sort((a, b) => (a.data.nav_order || 0) - (b.data.nav_order || 0))
@@ -30,6 +34,10 @@ module.exports = function (eleventyConfig) {
   );
   eleventyConfig.addCollection("ruAdminDocs", api =>
     api.getFilteredByGlob("src/ru/admins/*.md")
+       .sort((a, b) => (a.data.nav_order || 0) - (b.data.nav_order || 0))
+  );
+  eleventyConfig.addCollection("ruPlatformDocs", api =>
+    api.getFilteredByGlob("src/ru/platform/*.md")
        .sort((a, b) => (a.data.nav_order || 0) - (b.data.nav_order || 0))
   );
   eleventyConfig.addCollection("ruPlayerDocs", api =>

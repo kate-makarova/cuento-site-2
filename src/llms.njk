@@ -20,6 +20,11 @@ Source code: https://github.com/topics/cuento
 - [{{ item.data.title | safe }}](https://cuento.ca{{ item.url }})
 {%- endfor %}
 
+## Platform
+{% for item in collections.platformDocs %}
+- [{{ item.data.title | safe }}](https://cuento.ca{{ item.url }})
+{%- endfor %}
+
 ## For Players
 {% for item in collections.playerDocs %}
 - [{{ item.data.title | safe }}](https://cuento.ca{{ item.url }})
