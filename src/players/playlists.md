@@ -60,4 +60,6 @@ A playlist can be removed (**Detach**) by:
 
 Attached playlists are visible to everyone who can open the page, including guests, unless your admins have changed this. A scene's or character's playlists are only visible to people who can read the subforum it's in.
 
-By default, members can create playlists and edit their own, and admins can edit anyone's. Admins can change these permissions, including **See associations (attached playlists)**, in the role settings.
+By default, members can create playlists and edit their own, and admins can edit anyone's. Admins can change these permissions, including **See associations (attached playlists)**, on the permissions page.
+
+To let other people edit your playlist, open it and click **🔒 Access**. You can give a right to a user, a character (whoever plays it), a faction (the players of its active characters) or a role.

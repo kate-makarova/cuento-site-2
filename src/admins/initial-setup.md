@@ -97,9 +97,9 @@ Log in to your forum at your domain, then navigate to `/admin`. The admin panel 
 
 **General settings** — set the forum name, description, and default language. These appear in the site header and in browser tab titles.
 
-**Subforums** — create the subforum structure for your forum. Each subforum can have its own access rules — by default all subforums are private and you must explicitly grant access to users.
+**Subforums** — create the subforum structure for your forum. A new subforum is visible only to admins until you give other roles access on the Permissions page.
 
-**Users** — manage registrations, assign roles, and grant subforum access. The three roles are guest (unauthenticated), user (registered member), and admin.
+**Users** — manage registrations and assign roles. The three roles are guest (unauthenticated), user (registered member), and admin.
 
 **Features** — opt-in modules including AI, game digest, currency, and post rankings. All are disabled by default.
 
@@ -107,9 +107,9 @@ Log in to your forum at your domain, then navigate to `/admin`. The admin panel 
 
 ## Step 8 — Grant subforum access to users
 
-New registered users cannot see any subforums until you grant them access. This is intentional — Cuento's permission model is opt-in at the subforum level, regardless of global role.
+New registered users cannot see a subforum until their role is given access to it. This is intentional: access is opt-in for every subforum.
 
-To grant access, go to **Admin → Subforums → [subforum name] → Permissions** and add the user. You can grant read-only or full posting rights.
+Go to **Admin → Permissions** and, under **Subforums**, tick **View subforum**, **Post in subforum** and the topic rights for the user role (and **View subforum** for guests, if visitors should read it). Click **Save**. See [Permissions](/admins/permissions.html) for everything the page controls.
 
 ## Keeping the forum up to date
 

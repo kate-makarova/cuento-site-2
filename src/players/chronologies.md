@@ -87,4 +87,6 @@ By default:
 | Edit your own chronology and its events | Members and admins |
 | Edit someone else's chronology | Admins |
 
-Editing a chronology's events counts as editing the chronology. Admins can change who has each of these permissions in the role settings.
+Editing a chronology's events counts as editing the chronology. Admins can change who has each of these permissions on the permissions page.
+
+To let other people work on your chronology, open it and click **🔒 Access**. You can give a right such as **Edit** to a user, a character (whoever plays it), a faction (the players of its active characters) or a role.

@@ -11,4 +11,4 @@ Cuento has three global roles: guest (unauthenticated visitors), user (registere
 
 ## Subforum access
 
-Global role alone does not grant access to subforums. Each subforum has its own ACL — you must explicitly grant a user permission to read or post in a given subforum, regardless of their global role.
+A role has no access to a subforum until it is given on **Admin → Permissions**, per subforum: reading, posting and topic rights are ticked separately for each role. The game master subforums of story arcs are the exception: only the arc's game masters see them. See [Permissions](/admins/permissions.html).
