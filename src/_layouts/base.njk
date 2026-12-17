@@ -11,7 +11,7 @@
   <link rel="icon" href="{{ '/favicon.svg' | url }}" type="image/svg+xml" />
   <link rel="icon" href="{{ '/favicon.ico' | url }}" sizes="any" />
   <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | url }}" />
-  <link rel="stylesheet" href="{{ '/styles.css' | url }}" />
+  <link rel="stylesheet" href="{{ '/styles.css' | url }}?v={{ buildTime }}" />
 </head>
 <body{% if bodyClass %} class="{{ bodyClass }}"{% endif %}>
 

@@ -1,5 +1,7 @@
 module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/styles.css");
+  // Changes on every build, so pages from a new deploy never pair with a cached old stylesheet.
+  eleventyConfig.addGlobalData("buildTime", () => Date.now());
   eleventyConfig.addPassthroughCopy("src/cuento-2.png");
   eleventyConfig.addPassthroughCopy("src/dominion.png");
   eleventyConfig.addPassthroughCopy("src/cruce.png");
