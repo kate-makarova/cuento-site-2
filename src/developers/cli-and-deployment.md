@@ -18,7 +18,7 @@ chmod +x cuento-cli-macos
 cuento-cli-windows.exe
 ```
 
-The CLI has no flags or subcommands. Everything is driven by interactive menus.
+Run without arguments, the CLI opens an interactive menu, which covers everything. Some tasks can also run as single commands for scripts and AI agents; see [Non-interactive mode](#non-interactive-mode).
 
 ## Creating a new project
 
@@ -187,7 +187,7 @@ If you upgrade the CLI to a new version, its embedded workflow YAML files may ha
 
 You can apply individual changes interactively from this screen. Useful for investigating schema drift between your fork and upstream without running a full update.
 
-## Non-interactive mode
+<h2 id="non-interactive-mode">Non-interactive mode</h2>
 
 Since CLI 2.1.0 the binary also runs single commands from its arguments, so scripts and AI agents can use it. Without arguments it opens the interactive menu as before.
 
