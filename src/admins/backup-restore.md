@@ -96,13 +96,24 @@ If the forum is accessible, you can restore from the admin panel:
 
 **Warning:** this overwrites the live database. All data since the backup was taken will be lost.
 
-### While the forum is down
+This is meant for the forum's own backups. To load a dump from the Cuento platform, use the CLI below: platform dumps contain triggers that only the CLI prepares for your database.
 
-If the site is unreachable and you need to recover the database manually, use the Cuento CLI:
+<h3 id="restore-cli">With the CLI (self-hosted forums)</h3>
 
-1. Download the `.sql` file from Google Drive directly (via drive.google.com).
-2. Run the CLI, go to **Database** → **Restore from file** and provide the path to the `.sql` file.
-3. The CLI SSHes into your server, copies the file, and runs the import via `mysql`.
+The Cuento CLI (version 2.5.0 or newer) restores a database dump, a [forum files](#forum-files) archive, or both, whether or not the forum is running:
+
+1. Download the `.sql` file (from Google Drive, the admin panel or the platform's **Platform Backups** page).
+2. Run the CLI, choose your project and **15. Restore from backup**, and give the path to the dump. Leave the files archive empty to restore only the database.
+3. The CLI checks the file on your computer, shows what it will replace and asks before going ahead.
+
+The forum is offline while it restores: the CLI stops the backend, loads the dump and starts the backend again, even if a step fails. Without the menu, run:
+
+```bash
+cuento-cli restore --project NAME --dump backup_2026-01-01_12-00-00.sql            # check only
+cuento-cli restore --project NAME --dump backup_2026-01-01_12-00-00.sql --apply    # restore
+```
+
+After a restore, run **Update** with the migration if the dump comes from an older Cuento version, and run **Set superuser**: user IDs come from the dump. Rebuild search in **Admin → Search**. Everyone has to log in again.
 
 ### Manual import via SSH
 
@@ -147,15 +158,10 @@ The archive only holds the files that existed when it was made. When it is more 
 ### Restoring the files
 
 - **On the Cuento platform:** upload the archive as the forum files when you create the forum with **Import an existing forum**, together with the SQL backup.
-- **On your own server:** copy the archive to the server and unpack it into the frontend folder:
+- **On your own server:** use the CLI's **15. Restore from backup** and give the path to the files archive, or to both the archive and the SQL backup to move a whole forum at once. See [With the CLI](#restore-cli) above. Files with the same names are replaced, other files are kept, and avatars go wherever your backend keeps them.
 
   ```bash
-  scp files_2026-01-01_12-00-00.tar.gz user@your-server:/tmp/
-  ssh user@your-server
-  sudo tar xzf /tmp/files_2026-01-01_12-00-00.tar.gz -C /var/www/frontend
-  sudo chown -R www-data:www-data /var/www/frontend
+  cuento-cli restore --project NAME --dump backup.sql --files files_2026-01-01_12-00-00.tar.gz --apply
   ```
-
-  If your backend keeps avatars elsewhere (`LOCAL_IMAGE_DIR`), move the unpacked `avatars/` folder there.
 
 On a self-hosted server you can also make the same archive without the admin panel: `cuento-cli download-files --project NAME` saves it to your computer.

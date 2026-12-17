@@ -196,11 +196,15 @@ cuento-cli list                                         # saved project names
 cuento-cli update --project NAME [--apply-migration]
 cuento-cli diagnostics --project NAME [--json]
 cuento-cli reset-pipeline --project NAME
+cuento-cli download-files --project NAME [--output FILE]
+cuento-cli restore --project NAME [--dump FILE] [--files FILE] [--apply]
 ```
 
 - **Commands never prompt.** Credentials are read from the project config file below; there are no flags for tokens or passwords.
 - **`update`** prints the migration SQL and stops before merging when the schema changed, unless `--apply-migration` is given — code is never deployed without its schema change.
 - **`diagnostics`** only reports; creating or altering tables stays in the interactive menu. `--json` prints the report as JSON on stdout.
+- **`download-files`** saves the forum's uploaded files (styles, favicon, assets, reactions, avatars) as a `.tar.gz` on your computer.
+- **`restore`** (since 2.5.0) loads a database dump, a forum files archive, or both into the forum, for example a forum moved from the Cuento platform. Without `--apply` it only checks the files and prints what it would replace. See [Backup & Restore](../admins/backup-restore.html#restore-cli).
 - **Exit codes:** `0` success, `1` the operation failed, `2` invalid usage.
 
 ## Project config file
