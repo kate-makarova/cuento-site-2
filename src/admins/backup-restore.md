@@ -122,3 +122,40 @@ mysql -u <db_user> -p<db_password> <db_name> < /tmp/backup_2026-01-01_12-00-00.s
 ## Manual export (no Google Drive)
 
 If you want a one-off SQL dump without configuring Google Drive, the admin panel has an **Export now** button in **Admin → Backup**. It downloads a fresh `mysqldump` output directly to your browser.
+
+---
+
+<h2 id="forum-files">Forum files</h2>
+
+The SQL backup holds the forum's data but not its uploaded files. To move a forum to another server, take an archive of the files as well: go to **Admin → Backup → Forum Files**. Only the forum's root administrator (superuser) sees this section.
+
+The archive is a `.tar.gz` with:
+
+- the stylesheets `main_style.css` and `custom_style.css`, with their earlier versions;
+- `favicon.ico`;
+- the `assets/`, `reactions/` and `avatars/` folders.
+
+Files that come with Cuento itself are not included.
+
+1. Click **Generate archive**. Large forums can take a few minutes; the page shows the progress and updates by itself.
+2. When it is ready, the section shows when the archive was made and its size. Click **Download archive**.
+
+The archive stays on the server, in a folder that is never published on the web, until you replace it with **Regenerate**. While a new archive is being made, the previous one stays available; if making it fails, the previous one is kept and the section shows the reason.
+
+The archive only holds the files that existed when it was made. When it is more than 24 hours old, the section suggests regenerating it before you download it.
+
+### Restoring the files
+
+- **On the Cuento platform:** upload the archive as the forum files when you create the forum with **Import an existing forum**, together with the SQL backup.
+- **On your own server:** copy the archive to the server and unpack it into the frontend folder:
+
+  ```bash
+  scp files_2026-01-01_12-00-00.tar.gz user@your-server:/tmp/
+  ssh user@your-server
+  sudo tar xzf /tmp/files_2026-01-01_12-00-00.tar.gz -C /var/www/frontend
+  sudo chown -R www-data:www-data /var/www/frontend
+  ```
+
+  If your backend keeps avatars elsewhere (`LOCAL_IMAGE_DIR`), move the unpacked `avatars/` folder there.
+
+On a self-hosted server you can also make the same archive without the admin panel: `cuento-cli download-files --project NAME` saves it to your computer.
